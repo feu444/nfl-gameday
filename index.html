@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NFL Gameday — horaire</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:#0a0f18;color:#eef4fb;padding:20px 12px 60px;
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       display:flex;flex-direction:column;align-items:center}
+  .wrap{width:min(560px,100%);display:flex;flex-direction:column;gap:16px}
+  .carte{background:#111a28;border:1px solid #1d2b3e;border-radius:18px;padding:20px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  .horloge{text-align:center;font-size:13px;color:#8fa8c0;line-height:1.7}
+  .horloge b{color:#e8f2ff;font-size:16px;display:block;font-variant-numeric:tabular-nums}
+  .titre{font-size:13px;font-weight:800;color:#22d3a6;text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px}
+  .duel{display:flex;justify-content:space-around;align-items:center;background:#0b1420;border:1px solid #16233a;border-radius:14px;padding:20px 14px}
+  .eq{display:flex;flex-direction:column;align-items:center;width:130px;text-align:center}
+  .rond{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;margin-bottom:10px;background:#182738;border:2px solid #2c4056;color:#a8c0d8}
+  .nom{font-size:13px;font-weight:700}
+  .vs{font-size:17px;font-weight:800;color:#43536b}
+  .quand{text-align:center;font-size:12px;color:#8fa8c0;margin:16px 0 10px}
+  .grille{display:flex;gap:8px;justify-content:center}
+  .u{flex:1;background:#131f31;border:1px solid #20304a;border-radius:12px;padding:12px 4px;text-align:center}
+  .u .n{font-size:22px;font-weight:800;color:#22d3a6;font-variant-numeric:tabular-nums}
+  .u .l{font-size:10px;color:#64748b;font-weight:700;margin-top:4px;letter-spacing:.5px}
+  .info{display:flex;justify-content:space-between;gap:10px;background:#0b1420;border:1px solid #16233a;border-radius:10px;padding:12px 14px;margin-top:12px;font-size:13px}
+  .info b{color:#fff;text-align:right}
+  .liste{display:flex;flex-direction:column}
+  .m{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #16233a}
+  .m:last-child{border-bottom:0}
+  .md{font-size:11px;color:#8fa8c0;width:96px;flex:none;font-variant-numeric:tabular-nums}
+  .mn{flex:1;font-size:13px;font-weight:700}
+  .mt{font-size:10px;color:#7f9ab5;margin-top:3px;font-weight:600}
+  .cd{font-size:11px;font-weight:700;color:#22d3a6;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .notes{font-size:12px;color:#a9bdd2;line-height:1.6}
+  .notes li{margin-left:18px;margin-bottom:6px}
+  @media(max-width:380px){.m{flex-wrap:wrap}.md{width:100%}.cd{text-align:left}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="carte horloge">
+    Il est présentement
+    <b id="now">—</b>
+    HNE · fuseau America/Toronto
+  </div>
+
+  <div class="carte">
+    <div class="titre">Prochain match</div>
+    <div class="duel">
+      <div class="eq"><div class="rond" id="l1">GB</div><div class="nom" id="n1">Packers</div></div>
+      <div class="vs">VS</div>
+      <div class="eq"><div class="rond" id="l2">CHI</div><div class="nom" id="n2">Bears</div></div>
+    </div>
+    <div class="quand" id="quand">—</div>
+    <div class="grille">
+      <div class="u"><div class="n" id="j">00</div><div class="l">JOURS</div></div>
+      <div class="u"><div class="n" id="h">00</div><div class="l">HEURES</div></div>
+      <div class="u"><div class="n" id="m">00</div><div class="l">MINS</div></div>
+      <div class="u"><div class="n" id="s">00</div><div class="l">SECS</div></div>
+    </div>
+    <div class="info"><span>📍 Stade</span><b id="stade">—</b></div>
+    <div class="info"><span>📺 Diffusion</span><b>Netflix</b></div>
+  </div>
+
+  <div class="carte">
+    <div class="titre">Calendrier à venir</div>
+    <div class="liste" id="liste"></div>
+  </div>
+
+  <div class="carte">
+    <div class="titre">Bon à savoir</div>
+    <div class="notes"><ul>
+      <li>Tous les matchs sont inclus dans n'importe quel forfait Netflix, sans supplément.</li>
+      <li>Couverture francophone offerte; au Canada, les matchs sont aussi repris par CTV, TSN et RDS.</li>
+      <li>Rediffusion limitée: les matchs disparaissent de Netflix 24 h après la fin au Canada.</li>
+    </ul></div>
+  </div>
+</div>
+
+<script>
+var MATCHS=[
+ {iso:"2026-12-25T13:00:00", e1:"Packers", e2:"Bears", a1:"GB", a2:"CHI", lieu:"Soldier Field, Chicago", note:"Christmas Gameday · match 1 · avant-match 11 h"},
+ {iso:"2026-12-25T16:30:00", e1:"Bills", e2:"Broncos", a1:"BUF", a2:"DEN", lieu:"Empower Field at Mile High, Denver", note:"Christmas Gameday · match 2"},
+ {iso:"2027-01-09T13:00:00", e1:"Semaine 18", e2:"Adversaires à déterminer", a1:"NFL", a2:"TBD", lieu:"À déterminer", note:"Match du samedi sur Netflix"}
+];
+var JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+var MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+function $(i){return document.getElementById(i)}
+function pad(n){return (n<10?"0":"")+n}
+function maintenant(){var d=new Date();$("now").textContent=JOURS[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()]+" "+d.getFullYear()+" à "+pad(d.getHours())+" h "+pad(d.getMinutes())+" min "+pad(d.getSeconds())+" s"}
+function futur(){var t=Date.now();for(var i=0;i<MATCHS.length;i++){var d=new Date(MATCHS[i].iso).getTime();if(d>t-4*3600*1000)return MATCHS[i]}return null}
+function afficher(m){
+  $("n1").textContent=m.e1;$("l1").textContent=m.a1;$("n2").textContent=m.e2;$("l2").textContent=m.a2;
+  $("stade").textContent=m.lieu;
+  var d=new Date(m.iso);
+  $("quand").textContent=JOURS[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()]+" "+d.getFullYear()+" à "+pad(d.getHours())+" h "+pad(d.getMinutes())+" · "+m.note;
+}
+function tick(){
+  maintenant();
+  var m=futur();
+  if(!m){return}
+  afficher(m);
+  var diff=new Date(m.iso).getTime()-Date.now();
+  if(diff<=0&&diff>-4*3600*1000){$("j").textContent="EN";$("h").textContent="DI";$("m").textContent="RE";$("s").textContent="CT";return}
+  var sec=Math.max(0,Math.floor(diff/1000));
+  var j=Math.floor(sec/86400);sec%=86400;var h=Math.floor(sec/3600);sec%=3600;var mi=Math.floor(sec/60);var s=sec%60;
+  $("j").textContent=pad(j);$("h").textContent=pad(h);$("m").textContent=pad(mi);$("s").textContent=pad(s);
+}
+function liste(){
+  var b=$("liste"),h="",t=Date.now();
+  for(var i=0;i<MATCHS.length;i++){
+    var m=MATCHS[i],d=new Date(m.iso);
+    if(d.getTime()<t-4*3600*1000) continue;
+    h+="<div class='m' data-d='"+m.iso+"'><div class='md'>"+d.getDate()+" "+MOIS[d.getMonth()]+" · "+pad(d.getHours())+" h "+pad(d.getMinutes())+"</div>"
+     +"<div class='mn'>"+m.e1+" c. "+m.e2+"<div class='mt'>📍 "+m.lieu+"</div></div><div class='cd'>—</div></div>";
+  }
+  b.innerHTML=h;
+}
+function majListe(){
+  var rows=document.querySelectorAll("#liste .m");
+  for(var i=rows.length-1;i>=0;i--){
+    var el=rows[i],iso=el.getAttribute("data-d"),cd=el.querySelector(".cd");
+    var diff=new Date(iso).getTime()-Date.now();
+    if(diff>0){
+      var sec=Math.floor(diff/1000),j=Math.floor(sec/86400);sec%=86400;var h=Math.floor(sec/3600);sec%=3600;
+      var mi=Math.floor(sec/60),s=sec%60;
+      cd.textContent=(j>0?j+" j ":"")+pad(h)+" h "+pad(mi)+" min "+pad(s)+" s";
+    }else if(diff>-4*3600*1000){cd.textContent="EN DIRECT"}
+    else{el.parentNode.removeChild(el)}
+  }
+}
+tick();liste();majListe();
+setInterval(function(){tick();majListe()},1000);
+</script>
+</body>
+</html>
